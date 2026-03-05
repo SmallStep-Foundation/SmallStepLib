@@ -51,11 +51,19 @@ SS_ASSUME_NONNULL_BEGIN
 #if defined(GNUSTEP) && !__has_feature(objc_arc)
 {
     NSString *_appName;
+    NSString *_aboutAppName;
+    NSString *_aboutVersion;
+    id _aboutTarget;
 }
 #endif
 
 /// App name shown in menu bar (e.g. @"Xenolexia").
 @property (nonatomic, copy) NSString *appName;
+
+// Optional About (if set, About menu item is added; target should implement showAbout:)
+@property (nonatomic, copy) NSString *aboutAppName;
+@property (nonatomic, copy) NSString *aboutVersion;
+@property (nonatomic, assign) id aboutTarget;
 
 /// Build the main menu with one submenu containing the given items, then a separator and Quit.
 /// @param items Array of SSMainMenuItem (e.g. Library, Vocabulary, Settings, ...)

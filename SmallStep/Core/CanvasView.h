@@ -16,11 +16,28 @@
 @end
 
 @interface CanvasView : NSView
+#if defined(GNUSTEP) && !__has_feature(objc_arc)
+{
+    NSBitmapImageRep *_bitmap;
+    BOOL _trackingMouse;
+    NSInteger _tool;
+    NSColor *_foregroundColor;
+    NSColor *_backgroundColor;
+    CGFloat _brushSize;
+    id _delegate;
+}
+#endif
 @property (nonatomic, assign) NSInteger tool;           // 0 = Pencil, 1 = Eraser
+#if __has_feature(objc_arc)
 @property (nonatomic, strong) NSColor *foregroundColor;
 @property (nonatomic, strong) NSColor *backgroundColor; // used for eraser
-@property (nonatomic, assign) CGFloat brushSize;        // pixel radius for brush
 @property (nonatomic, weak) id<CanvasViewDelegate> delegate;
+#else
+@property (nonatomic, retain) NSColor *foregroundColor;
+@property (nonatomic, retain) NSColor *backgroundColor;
+@property (nonatomic, assign) id<CanvasViewDelegate> delegate;
+#endif
+@property (nonatomic, assign) CGFloat brushSize;        // pixel radius for brush
 
 /// Create or replace the bitmap with a new empty image (width x height). Clears to white.
 - (void)newImageWithWidth:(NSInteger)width height:(NSInteger)height;

@@ -31,6 +31,9 @@
 // Generic desktop main menu
 #import "SSMainMenu.h"
 
+// About panel (logo + app name + version)
+#import "SSAboutPanel.h"
+
 // GNUstep/AppKit compatibility (NSView setTag:/tag/viewWithTag:)
 #import "NSView+SSTag.h"
 

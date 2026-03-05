@@ -10,23 +10,37 @@ static const NSInteger kDefaultWidth  = 640;
 static const NSInteger kDefaultHeight = 480;
 
 @interface CanvasView ()
+#if __has_feature(objc_arc)
 @property (nonatomic, strong) NSBitmapImageRep *bitmap;
+#else
+@property (nonatomic, retain) NSBitmapImageRep *bitmap;
+#endif
 @property (nonatomic, assign) BOOL trackingMouse;
 @end
 
 @implementation CanvasView
 
+#if defined(GNUSTEP) && !__has_feature(objc_arc)
+@synthesize bitmap = _bitmap;
+@synthesize trackingMouse = _trackingMouse;
+@synthesize tool = _tool;
+@synthesize foregroundColor = _foregroundColor;
+@synthesize backgroundColor = _backgroundColor;
+@synthesize brushSize = _brushSize;
+@synthesize delegate = _delegate;
+#endif
+
 - (instancetype)initWithFrame:(NSRect)frameRect {
     self = [super initWithFrame:frameRect];
     if (self) {
-        _tool = 0;
-        _foregroundColor = [NSColor blackColor];
-        _backgroundColor = [NSColor whiteColor];
-        _brushSize = 1.0;
-        _trackingMouse = NO;
+        self.tool = 0;
+        self.foregroundColor = [NSColor blackColor];
+        self.backgroundColor = [NSColor whiteColor];
+        self.brushSize = 1.0;
+        self.trackingMouse = NO;
 #if defined(GNUSTEP) && !__has_feature(objc_arc)
-        [_foregroundColor retain];
-        [_backgroundColor retain];
+        [self.foregroundColor retain];
+        [self.backgroundColor retain];
 #endif
         [self newImageWithWidth:kDefaultWidth height:kDefaultHeight];
     }
@@ -35,9 +49,9 @@ static const NSInteger kDefaultHeight = 480;
 
 #if defined(GNUSTEP) && !__has_feature(objc_arc)
 - (void)dealloc {
-    [_bitmap release];
-    [_foregroundColor release];
-    [_backgroundColor release];
+    [self.bitmap release];
+    [self.foregroundColor release];
+    [self.backgroundColor release];
     [super dealloc];
 }
 #endif
@@ -62,7 +76,7 @@ static const NSInteger kDefaultHeight = 480;
         size_t len = (size_t)(rowBytes * height);
         memset(data, 0xFF, len); // white + full alpha
     }
-    _bitmap = rep;
+    self.bitmap = rep;
     [self setFrameSize:NSMakeSize((CGFloat)width, (CGFloat)height)];
     [self setNeedsDisplay:YES];
 }
@@ -103,41 +117,42 @@ static const NSInteger kDefaultHeight = 480;
             operation:NSCompositeSourceOver
              fraction:1.0];
     [NSGraphicsContext restoreGraphicsState];
-    _bitmap = rep;
+    self.bitmap = rep;
     [self setFrameSize:NSMakeSize((CGFloat)w, (CGFloat)h)];
     [self setNeedsDisplay:YES];
     return YES;
 }
 
 - (NSImage *)image {
-    if (!_bitmap) return nil;
-    NSImage *img = [[NSImage alloc] initWithSize:NSMakeSize((CGFloat)[_bitmap pixelsWide], (CGFloat)[_bitmap pixelsHigh])];
-    [img addRepresentation:_bitmap];
+    if (!self.bitmap) return nil;
+    NSImage *img = [[NSImage alloc] initWithSize:NSMakeSize((CGFloat)[self.bitmap pixelsWide], (CGFloat)[self.bitmap pixelsHigh])];
+    [img addRepresentation:self.bitmap];
     return [img autorelease];
 }
 
 - (NSSize)imageSizeInPixels {
-    if (!_bitmap) return NSZeroSize;
-    return NSMakeSize((CGFloat)[_bitmap pixelsWide], (CGFloat)[_bitmap pixelsHigh]);
+    if (!self.bitmap) return NSZeroSize;
+    return NSMakeSize((CGFloat)[self.bitmap pixelsWide], (CGFloat)[self.bitmap pixelsHigh]);
 }
 
 - (void)clear {
-    if (!_bitmap) return;
-    unsigned char *data = [_bitmap bitmapData];
-    NSInteger w = [_bitmap pixelsWide];
-    NSInteger h = [_bitmap pixelsHigh];
-    NSInteger rowBytes = [_bitmap bytesPerRow];
+    if (!self.bitmap) return;
+    unsigned char *data = [self.bitmap bitmapData];
+    NSInteger w = [self.bitmap pixelsWide];
+    NSInteger h = [self.bitmap pixelsHigh];
+    NSInteger rowBytes = [self.bitmap bytesPerRow];
     if (!data) return;
     CGFloat r, g, b, a;
-    NSColor *bg = _backgroundColor ?: [NSColor whiteColor];
+    NSColor *bg = self.backgroundColor ?: [NSColor whiteColor];
     [[bg colorUsingColorSpaceName:NSDeviceRGBColorSpace] getRed:&r green:&g blue:&b alpha:&a];
     unsigned char R = (unsigned char)(r * 255.0);
     unsigned char G = (unsigned char)(g * 255.0);
     unsigned char B = (unsigned char)(b * 255.0);
     unsigned char A = (unsigned char)(a * 255.0);
-    for (NSInteger y = 0; y < h; y++) {
+    NSInteger y, x;
+    for (y = 0; y < h; y++) {
         unsigned char *row = data + (size_t)y * (size_t)rowBytes;
-        for (NSInteger x = 0; x < w; x++) {
+        for (x = 0; x < w; x++) {
             row[x * 4 + 0] = R;
             row[x * 4 + 1] = G;
             row[x * 4 + 2] = B;
@@ -145,14 +160,15 @@ static const NSInteger kDefaultHeight = 480;
         }
     }
     [self setNeedsDisplay:YES];
-    [_delegate canvasViewDidChange:self];
+    if ([self delegate] && [[self delegate] respondsToSelector:@selector(canvasViewDidChange:)])
+        [[self delegate] canvasViewDidChange:self];
 }
 
 - (void)drawRect:(NSRect)dirtyRect {
     (void)dirtyRect;
-    if (!_bitmap) return;
-    NSImage *img = [[NSImage alloc] initWithSize:NSMakeSize((CGFloat)[_bitmap pixelsWide], (CGFloat)[_bitmap pixelsHigh])];
-    [img addRepresentation:_bitmap];
+    if (!self.bitmap) return;
+    NSImage *img = [[NSImage alloc] initWithSize:NSMakeSize((CGFloat)[self.bitmap pixelsWide], (CGFloat)[self.bitmap pixelsHigh])];
+    [img addRepresentation:self.bitmap];
     [img drawInRect:[self bounds] fromRect:NSZeroRect operation:NSCompositeSourceOver fraction:1.0];
 #if defined(GNUSTEP) && !__has_feature(objc_arc)
     [img release];
@@ -162,8 +178,8 @@ static const NSInteger kDefaultHeight = 480;
 - (NSPoint)viewPointToPixel:(NSPoint)viewPoint {
     NSRect bounds = [self bounds];
     if (bounds.size.width <= 0 || bounds.size.height <= 0) return NSMakePoint(-1, -1);
-    NSInteger w = [_bitmap pixelsWide];
-    NSInteger h = [_bitmap pixelsHigh];
+    NSInteger w = [self.bitmap pixelsWide];
+    NSInteger h = [self.bitmap pixelsHigh];
     CGFloat x = (viewPoint.x - bounds.origin.x) / bounds.size.width  * (CGFloat)w;
     CGFloat y = (viewPoint.y - bounds.origin.y) / bounds.size.height * (CGFloat)h;
     // View Y is bottom-up; bitmap row 0 is top in our draw
@@ -175,14 +191,14 @@ static const NSInteger kDefaultHeight = 480;
 }
 
 - (void)strokeAtPixelX:(NSInteger)px y:(NSInteger)py {
-    if (!_bitmap) return;
-    NSInteger w = [_bitmap pixelsWide];
-    NSInteger h = [_bitmap pixelsHigh];
-    NSInteger rowBytes = [_bitmap bytesPerRow];
-    unsigned char *data = [_bitmap bitmapData];
+    if (!self.bitmap) return;
+    NSInteger w = [self.bitmap pixelsWide];
+    NSInteger h = [self.bitmap pixelsHigh];
+    NSInteger rowBytes = [self.bitmap bytesPerRow];
+    unsigned char *data = [self.bitmap bitmapData];
     if (!data) return;
 
-    NSColor *color = (_tool == 1) ? _backgroundColor : _foregroundColor;
+    NSColor *color = (self.tool == 1) ? self.backgroundColor : self.foregroundColor;
     color = [color colorUsingColorSpaceName:NSDeviceRGBColorSpace];
     CGFloat r, g, b, a;
     [color getRed:&r green:&g blue:&b alpha:&a];
@@ -191,10 +207,11 @@ static const NSInteger kDefaultHeight = 480;
     unsigned char B = (unsigned char)(b * 255.0);
     unsigned char A = (unsigned char)(a * 255.0);
 
-    NSInteger radius = (NSInteger)round(_brushSize);
+    NSInteger radius = (NSInteger)round(self.brushSize);
     if (radius < 1) radius = 1;
-    for (NSInteger dy = -radius; dy <= radius; dy++) {
-        for (NSInteger dx = -radius; dx <= radius; dx++) {
+    NSInteger dy, dx;
+    for (dy = -radius; dy <= radius; dy++) {
+        for (dx = -radius; dx <= radius; dx++) {
             if (dx * dx + dy * dy > radius * radius) continue;
             NSInteger x = px + dx;
             NSInteger y = py + dy;
@@ -207,20 +224,21 @@ static const NSInteger kDefaultHeight = 480;
         }
     }
     [self setNeedsDisplay:YES];
-    [_delegate canvasViewDidChange:self];
+    if ([self delegate] && [[self delegate] respondsToSelector:@selector(canvasViewDidChange:)])
+        [[self delegate] canvasViewDidChange:self];
 }
 
 - (void)mouseDown:(NSEvent *)event {
     NSPoint loc = [self convertPoint:[event locationInWindow] fromView:nil];
     NSPoint p = [self viewPointToPixel:loc];
     if (p.x >= 0 && p.y >= 0) {
-        _trackingMouse = YES;
+        self.trackingMouse = YES;
         [self strokeAtPixelX:(NSInteger)p.x y:(NSInteger)p.y];
     }
 }
 
 - (void)mouseDragged:(NSEvent *)event {
-    if (!_trackingMouse) return;
+    if (!self.trackingMouse) return;
     NSPoint loc = [self convertPoint:[event locationInWindow] fromView:nil];
     NSPoint p = [self viewPointToPixel:loc];
     if (p.x >= 0 && p.y >= 0)
@@ -229,7 +247,7 @@ static const NSInteger kDefaultHeight = 480;
 
 - (void)mouseUp:(NSEvent *)event {
     (void)event;
-    _trackingMouse = NO;
+    self.trackingMouse = NO;
 }
 
 @end

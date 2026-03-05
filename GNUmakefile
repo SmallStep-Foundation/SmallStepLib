@@ -15,6 +15,7 @@ SmallStep_HEADER_FILES = \
 	SmallStep/Core/SSAppDelegate.h \
 	SmallStep/Core/SSHostApplication.h \
 	SmallStep/Core/SSMainMenu.h \
+	SmallStep/Core/SSAboutPanel.h \
 	SmallStep/Core/NSView+SSTag.h \
 	SmallStep/Core/CanvasView.h
 
@@ -28,6 +29,7 @@ SmallStep_OBJC_FILES = \
 	SmallStep/Core/SSApplicationMenu.m \
 	SmallStep/Core/SSHostApplication.m \
 	SmallStep/Core/SSMainMenu.m \
+	SmallStep/Core/SSAboutPanel.m \
 	SmallStep/Core/NSView+SSTag.m \
 	SmallStep/Core/CanvasView.m \
 	SmallStep/Platform/Linux/SSLinuxPlatform.m

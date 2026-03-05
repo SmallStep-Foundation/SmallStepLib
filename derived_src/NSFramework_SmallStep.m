@@ -5,6 +5,6 @@
 @end
 @implementation NSFramework_SmallStep
 + (NSString *)frameworkVersion { return @"0"; }
-static NSString *allClasses[] = {@"SSApplicationMenu", @"SSConcurrency", @"SSFileDialog", @"SSFileSystem", @"SSHostApplication", @"SSHostApplicationAdapter", @"SSMainMenu", @"SSMainMenuItem", @"SSPlatform", @"SSWindowStyle", @"SSLinuxPlatform", NULL};
+static NSString *allClasses[] = {@"CanvasView", @"SSAboutPanel", @"SSApplicationMenu", @"SSConcurrency", @"SSFileDialog", @"SSFileSystem", @"SSHostApplication", @"SSHostApplicationAdapter", @"SSMainMenu", @"SSMainMenuItem", @"SSPlatform", @"SSWindowStyle", @"SSLinuxPlatform", NULL};
 + (NSString *const*)frameworkClasses { return allClasses; }
 @end

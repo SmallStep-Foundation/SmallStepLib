@@ -93,6 +93,9 @@ NS_ASSUME_NONNULL_BEGIN
 // Library menu actions
 - (void)menuLoadLibrary:(id)sender;
 
+// About (optional; if implemented, About menu item calls this to show logo + app name/version)
+- (void)showAbout:(id)sender;
+
 // State queries for menu items
 - (BOOL)isSaveImageEnabled;
 - (BOOL)isDecodeImageEnabled;

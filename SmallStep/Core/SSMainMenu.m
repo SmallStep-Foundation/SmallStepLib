@@ -10,6 +10,7 @@
 #if !TARGET_OS_IPHONE
 
 #import "SSPlatform.h"
+#import "SSAboutPanel.h"
 
 @implementation SSMainMenuItem
 #if defined(GNUSTEP) && !__has_feature(objc_arc)
@@ -41,6 +42,9 @@
 @implementation SSMainMenu
 #if defined(GNUSTEP) && !__has_feature(objc_arc)
 @synthesize appName = _appName;
+@synthesize aboutAppName = _aboutAppName;
+@synthesize aboutVersion = _aboutVersion;
+@synthesize aboutTarget = _aboutTarget;
 #else
 @synthesize appName;
 #endif
@@ -48,7 +52,7 @@
 - (void)buildMenuWithItems:(NSArray *)items
                  quitTitle:(NSString *)quitTitle
          quitKeyEquivalent:(NSString *)quitKeyEquivalent {
-    NSString *appName = _appName.length ? _appName : @"App";
+    NSString *appName = [self appName].length ? [self appName] : @"App";
     NSMenu *mainMenu = [[NSMenu alloc] init];
     NSMenuItem *appItem = [[NSMenuItem alloc] init];
     [appItem setTitle:appName];
@@ -62,6 +66,17 @@
         [mi setTarget:desc.target ?: self];
         [appMenu addItem:mi];
         [mi release];
+    }
+
+    if ([self aboutAppName].length > 0) {
+        id aboutTarget = [self aboutTarget] ?: self;
+        NSString *aboutTitle = [NSString stringWithFormat:@"About %@", [self aboutAppName]];
+        NSMenuItem *aboutItem = [[NSMenuItem alloc] initWithTitle:aboutTitle
+                                                            action:@selector(showAbout:)
+                                                     keyEquivalent:@""];
+        [aboutItem setTarget:aboutTarget];
+        [appMenu insertItem:aboutItem atIndex:0];
+        [aboutItem release];
     }
 
     [appMenu addItem:[NSMenuItem separatorItem]];
@@ -83,6 +98,12 @@
 
 - (void)install {
     // Already installed in buildMenuWithItems: via [NSApp setMainMenu:]
+}
+
+- (void)showAbout:(id)sender {
+    (void)sender;
+    if ([self aboutAppName].length > 0)
+        [SSAboutPanel showWithAppName:[self aboutAppName] version:[self aboutVersion]];
 }
 
 @end

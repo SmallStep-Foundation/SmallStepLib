@@ -7,6 +7,7 @@
 
 #import "SSApplicationMenu.h"
 #import "SSPlatform.h"
+#import "SSAboutPanel.h"
 
 #if TARGET_OS_MAC && !TARGET_OS_IPHONE
 #import <AppKit/AppKit.h>
@@ -49,9 +50,9 @@
     [mainMenu addItem:appMenuItem];
     [appMenuItem release];
     
-    // About item
-    NSMenuItem *aboutItem = [[NSMenuItem alloc] initWithTitle:@"About Small Barcode Reader" action:@selector(orderFrontStandardAboutPanel:) keyEquivalent:@""];
-    [aboutItem setTarget:NSApp];
+    // About item (forward to delegate so app can show SSAboutPanel with logo)
+    NSMenuItem *aboutItem = [[NSMenuItem alloc] initWithTitle:@"About Small Barcode Reader" action:@selector(menuShowAbout:) keyEquivalent:@""];
+    [aboutItem setTarget:self];
     [appMenu addItem:aboutItem];
     [aboutItem release];
     
@@ -179,6 +180,14 @@
     // Also create a main menu for GNUstep (for keyboard shortcuts)
     // Even though we use a floating panel, the main menu is needed for key equivalents
     mainMenu = [[NSMenu alloc] initWithTitle:@"MainMenu"];
+    
+    // About item (first; delegate can show SSAboutPanel with logo)
+    NSMenuItem *aboutItem = [[NSMenuItem alloc] initWithTitle:@"About Small Barcode Reader" action:@selector(menuShowAbout:) keyEquivalent:@""];
+    [aboutItem setTarget:self];
+    [mainMenu addItem:aboutItem];
+    [aboutItem release];
+    
+    [mainMenu addItem:[NSMenuItem separatorItem]];
     
     // File Menu
     fileMenu = [[NSMenu alloc] initWithTitle:@"File"];
@@ -538,6 +547,16 @@
 - (void)menuLoadLibrary:(id)sender {
     if ([self.delegate respondsToSelector:@selector(menuLoadLibrary:)]) {
         [self.delegate menuLoadLibrary:sender];
+    }
+}
+
+- (void)menuShowAbout:(id)sender {
+    if ([self.delegate respondsToSelector:@selector(showAbout:)]) {
+        [self.delegate showAbout:sender];
+    } else {
+#if TARGET_OS_MAC && !TARGET_OS_IPHONE
+        [NSApp orderFrontStandardAboutPanel:nil];
+#endif
     }
 }
 
