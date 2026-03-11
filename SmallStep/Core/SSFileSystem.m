@@ -213,4 +213,18 @@
     return [fileManager attributesOfItemAtPath:path error:error];
 }
 
+- (NSString *)applicationSupportSubdirectoryForAppName:(NSString *)appName subpath:(NSString *)subpath create:(BOOL)create error:(NSError **)error {
+    NSString *base = [self applicationSupportDirectory];
+    if (!appName || [appName length] == 0) return nil;
+    NSString *appDir = [base stringByAppendingPathComponent:appName];
+    NSString *path = (subpath && [subpath length] > 0)
+        ? [appDir stringByAppendingPathComponent:subpath]
+        : appDir;
+    if (create && ![self fileExistsAtPath:path]) {
+        if (![self createDirectoryAtPath:path error:error])
+            return nil;
+    }
+    return path;
+}
+
 @end

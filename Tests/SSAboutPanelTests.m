@@ -1,28 +1,19 @@
 //
 //  SSAboutPanelTests.m
-//  SmallStepLib unit tests for SSAboutPanel and SSMainMenu About support.
+//  SmallStepLib unit tests for SSAboutPanel, SSMainMenu, SSFileSystem.
 //
-//  Build from SmallStepLib: make -f Tests/GNUmakefile
-//  Run: ./Tests/obj/test_SSAboutPanel (or run from Tests/obj/)
+//  Build: cd SmallStepLib/Tests && make test_SmallStepLib
+//  Run: ./obj/test_SmallStepLib
 //
 
 #import <Foundation/Foundation.h>
 #import <AppKit/AppKit.h>
+#import "SSTestMacros.h"
 
-#if defined(GNUSTEP)
-# define SS_TEST_ASSERT(cond, msg) do { \
-    if (!(cond)) { NSLog(@"FAIL: %s", (msg)); exit(1); } \
-} while (0)
-#else
-# define SS_TEST_ASSERT(cond, msg) do { \
-    if (!(cond)) { NSLog(@"FAIL: %s", (msg)); exit(1); } \
-} while (0)
-#endif
-
-// Import SmallStep (adjust path if building from Tests/)
 #import "../SmallStep/Core/SSAboutPanel.h"
 #import "../SmallStep/Core/SSMainMenu.h"
 #import "../SmallStep/Core/SSPlatform.h"
+#import "../SmallStep/Core/SSFileSystem.h"
 
 static void testSSAboutPanelShowDoesNotCrash(void)
 {
@@ -46,6 +37,24 @@ static void testSSMainMenuAboutItemInsertion(void)
 #endif
 }
 
+static void testApplicationSupportSubdirectory(void)
+{
+    CREATE_AUTORELEASE_POOL(pool);
+    id<SSFileSystem> fs = [SSFileSystem sharedFileSystem];
+    SS_TEST_ASSERT(fs != nil, "sharedFileSystem");
+
+    NSError *err = nil;
+    NSString *path = [fs applicationSupportSubdirectoryForAppName:@"SmallStepLibTest" subpath:nil create:YES error:&err];
+    SS_TEST_ASSERT(path != nil && [path length] > 0, "subdirectory path non-nil");
+    SS_TEST_ASSERT([path rangeOfString:@"SmallStepLibTest"].location != NSNotFound, "path contains app name");
+
+    NSString *withSub = [fs applicationSupportSubdirectoryForAppName:@"SmallStepLibTest" subpath:@"Sub" create:YES error:&err];
+    SS_TEST_ASSERT(withSub != nil, "subdirectory with subpath");
+    SS_TEST_ASSERT([withSub rangeOfString:@"Sub"].location != NSNotFound, "path contains subpath");
+
+    RELEASE(pool);
+}
+
 int main(int argc, char **argv)
 {
     (void)argc;
@@ -55,8 +64,9 @@ int main(int argc, char **argv)
 
     testSSAboutPanelShowDoesNotCrash();
     testSSMainMenuAboutItemInsertion();
+    testApplicationSupportSubdirectory();
 
-    NSLog(@"SmallStepLib SSAboutPanel/SSMainMenu tests: passed");
+    SS_TEST_SUMMARY();
     RELEASE(pool);
-    return 0;
+    return SS_TEST_RETURN();
 }

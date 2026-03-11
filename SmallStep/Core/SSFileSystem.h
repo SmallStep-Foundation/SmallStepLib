@@ -46,6 +46,11 @@
 /// Get file attributes
 - (NSDictionary *)attributesOfItemAtPath:(NSString *)path error:(NSError **)error;
 
+/// Get application support subdirectory for an app (e.g. "MyApp" or "MyApp/Notes").
+/// Uses applicationSupportDirectory as base. If create is YES, creates the directory.
+/// Returns the full path, or nil on error.
+- (NSString *)applicationSupportSubdirectoryForAppName:(NSString *)appName subpath:(NSString *)subpath create:(BOOL)create error:(NSError **)error;
+
 @end
 
 /// File system implementation
