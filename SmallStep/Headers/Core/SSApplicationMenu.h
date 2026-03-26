@@ -5,6 +5,7 @@
 //  Cross-platform application menu abstraction
 //
 
+#import "SSPlatformMacros.h"
 #import <Foundation/Foundation.h>
 
 #if !TARGET_OS_IPHONE

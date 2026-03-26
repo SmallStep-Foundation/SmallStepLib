@@ -5,6 +5,7 @@
 //  Cross-platform application host: run loop and delegate forwarding (GNUStep/Linux, AppKit/macOS, UIKit/iOS).
 //
 
+#import "SSPlatformMacros.h"
 #import <Foundation/Foundation.h>
 
 #if !TARGET_OS_IPHONE

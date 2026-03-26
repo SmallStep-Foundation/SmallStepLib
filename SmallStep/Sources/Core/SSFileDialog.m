@@ -6,19 +6,18 @@
 //
 
 #import "SSFileDialog.h"
+#import "SSPlatformMacros.h"
 #import "SSPlatform.h"
 #import <objc/runtime.h>
 
-#if TARGET_OS_MAC && !TARGET_OS_IPHONE
+#if SS_PLATFORM_MACOS || SS_PLATFORM_LINUX
 #import <AppKit/AppKit.h>
-#elif TARGET_OS_IPHONE
+#elif SS_PLATFORM_IOS
 #import <UIKit/UIKit.h>
 #import <PhotosUI/PhotosUI.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
-#elif TARGET_OS_WIN32
+#elif SS_PLATFORM_WINDOWS || TARGET_OS_WIN32
 #import <UIKit/UIKit.h>
-#elif defined(__GNUSTEP__) || defined(__linux__)
-#import <AppKit/AppKit.h>
 #endif
 
 
@@ -73,7 +72,7 @@
 }
 
 - (NSArray *)showModal {
-#if TARGET_OS_MAC && !TARGET_OS_IPHONE
+#if SS_PLATFORM_MACOS
     if (_isSaveDialog) {
         // Use NSSavePanel for save dialogs
         NSSavePanel *savePanel = [NSSavePanel savePanel];
@@ -104,20 +103,12 @@
         }
         return nil;
     }
-#elif TARGET_OS_IPHONE
+#elif SS_PLATFORM_IOS
     // iOS: showModal is not supported, use showWithCompletionHandler instead
-    // Return nil to indicate modal is not available
     return nil;
-#elif TARGET_OS_WIN32
-    // Windows: showModal is not supported, use showWithCompletionHandler instead
-    // Return nil to indicate modal is not available
+#elif SS_PLATFORM_WINDOWS || TARGET_OS_WIN32
     return nil;
-#elif defined(__GNUSTEP__) || defined(__linux__)
-    // Linux/GNUstep: Import AppKit for NSSavePanel/NSOpenPanel
-    #ifndef GNUSTEP
-    #import <AppKit/AppKit.h>
-    #endif
-    
+#elif SS_PLATFORM_LINUX
     if (_isSaveDialog) {
         NSSavePanel *savePanel = [NSSavePanel savePanel];
         [savePanel setCanCreateDirectories:_canCreateDirectories];
@@ -153,13 +144,13 @@
 #endif
 }
 
-#if __has_feature(blocks) || (TARGET_OS_IPHONE && __clang__)
+#if __has_feature(blocks) || (SS_PLATFORM_IOS && __clang__)
 - (void)showWithCompletionHandler:(SSFileDialogCompletionHandler)completionHandler {
     if (!completionHandler) {
         return;
     }
     
-#if TARGET_OS_MAC && !TARGET_OS_IPHONE
+#if SS_PLATFORM_MACOS
     if (_isSaveDialog) {
         // Use NSSavePanel for save dialogs
         NSSavePanel *savePanel = [NSSavePanel savePanel];
@@ -194,7 +185,7 @@
             }
         }];
     }
-#elif TARGET_OS_IPHONE
+#elif SS_PLATFORM_IOS
     // iOS: Use UIImagePickerController for photos, UIDocumentPickerViewController for Files
     UIViewController *rootViewController = nil;
     UIWindow *keyWindow = nil;
@@ -263,12 +254,9 @@
         
         [rootViewController presentViewController:picker animated:YES completion:nil];
     }
-#elif TARGET_OS_WIN32
-    // Windows: Use WinObjC file picker
-    // For now, return cancel - Windows file picker implementation would go here
+#elif SS_PLATFORM_WINDOWS || TARGET_OS_WIN32
     completionHandler(SSFileDialogResultCancel, [NSArray array]);
-#else
-    // Linux/GNUstep: Use NSOpenPanel/NSSavePanel
+#elif SS_PLATFORM_LINUX
     if (_isSaveDialog) {
         NSSavePanel *savePanel = [NSSavePanel savePanel];
         [savePanel setCanCreateDirectories:_canCreateDirectories];
@@ -296,7 +284,7 @@
 }
 #endif
 
-#if TARGET_OS_IPHONE && (__has_feature(blocks) || __clang__)
+#if SS_PLATFORM_IOS && (__has_feature(blocks) || __clang__)
 // iOS delegate methods
 - (void)imagePickerController:(UIImagePickerController *)picker didFinishPickingMediaWithInfo:(NSDictionary<UIImagePickerControllerInfoKey, id> *)info {
     SSFileDialogCompletionHandler handler = objc_getAssociatedObject(picker, @"completionHandler");

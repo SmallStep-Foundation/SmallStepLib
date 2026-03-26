@@ -10,10 +10,10 @@
 #import <AppKit/AppKit.h>
 #import "SSTestMacros.h"
 
-#import "../SmallStep/Core/SSAboutPanel.h"
-#import "../SmallStep/Core/SSMainMenu.h"
-#import "../SmallStep/Core/SSPlatform.h"
-#import "../SmallStep/Core/SSFileSystem.h"
+#import "SSAboutPanel.h"
+#import "SSMainMenu.h"
+#import "SSPlatform.h"
+#import "SSFileSystem.h"
 
 static void testSSAboutPanelShowDoesNotCrash(void)
 {

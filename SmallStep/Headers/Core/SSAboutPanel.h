@@ -5,6 +5,7 @@
 //  Cross-platform About panel showing app name, version, and logo.png from the main bundle.
 //
 
+#import "SSPlatformMacros.h"
 #import <Foundation/Foundation.h>
 
 #if !TARGET_OS_IPHONE

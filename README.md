@@ -149,16 +149,23 @@ NSString *temp = [SSWindowsPlatform windowsTempPath];
 
 ```
 SmallStep/
-├── Core/                    # Core platform abstraction
-│   ├── SSPlatform.h/m       # Platform detection
-│   ├── SSFileSystem.h/m     # File system operations
-│   ├── CanvasView.h/m       # Bitmap canvas (pencil/eraser; AppKit)
-│   └── SmallStep.h          # Main header
-└── Platform/                # Platform-specific implementations
-    ├── macOS/               # macOS-specific code
-    ├── iOS/                  # iOS-specific code
-    └── Linux/                # Linux/GNUStep-specific code
+├── Headers/                 # Public headers (mirror layout below)
+│   ├── Core/                # SmallStep.h, SSPlatform.h, SSFileSystem.h, …
+│   └── Platform/
+│       ├── Linux/
+│       ├── macOS/
+│       ├── iOS/
+│       └── Windows/
+└── Sources/                 # Implementation (.m)
+    ├── Core/
+    └── Platform/
+        ├── Linux/
+        ├── macOS/
+        ├── iOS/
+        └── Windows/
 ```
+
+GNUstep builds also generate `SmallStep/Sources/Core/.gnustep_derived/` (framework class list / `NSFramework_SmallStep.m`).
 
 ## Design Principles
 

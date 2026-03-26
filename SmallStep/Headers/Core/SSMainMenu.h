@@ -6,6 +6,7 @@
 //  Build main menu from an array of item descriptors; supports both platforms.
 //
 
+#import "SSPlatformMacros.h"
 #import <Foundation/Foundation.h>
 
 #if !TARGET_OS_IPHONE

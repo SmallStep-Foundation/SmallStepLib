@@ -5,6 +5,7 @@
 //  Cross-platform concurrency abstraction
 //
 
+#import "SSPlatformMacros.h"
 #import <Foundation/Foundation.h>
 
 NS_ASSUME_NONNULL_BEGIN
@@ -25,14 +26,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// @param waitUntilDone Whether to wait for completion
 + (void)performSelectorOnMainThread:(SEL)selector onTarget:(id)target withObject:(id)object waitUntilDone:(BOOL)waitUntilDone;
 
-#if TARGET_OS_MAC && !TARGET_OS_IPHONE
-/// Execute a block on a background thread (macOS only)
-/// @param block The block to execute on background thread
+#if (SS_PLATFORM_MACOS || SS_PLATFORM_LINUX) && __has_feature(blocks) && __has_include(<dispatch/dispatch.h>)
+/// Execute a block on a background thread (libdispatch available: macOS and typical GNUstep/Linux)
 + (void)performInBackground:(void (^)(void))block;
 
-/// Execute a block on the main thread (macOS only)
-/// @param block The block to execute on main thread
-/// @param waitUntilDone Whether to wait for completion
+/// Execute a block on the main thread
 + (void)performOnMainThread:(void (^)(void))block waitUntilDone:(BOOL)waitUntilDone;
 #endif
 

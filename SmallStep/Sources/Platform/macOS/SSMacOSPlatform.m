@@ -4,8 +4,9 @@
 //
 
 #import "SSMacOSPlatform.h"
+#import "SSPlatformMacros.h"
 
-#if TARGET_OS_MAC && !TARGET_OS_IPHONE
+#if SS_PLATFORM_MACOS
 
 @implementation SSMacOSPlatform
 

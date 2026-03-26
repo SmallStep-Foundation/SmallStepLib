@@ -4,8 +4,9 @@
 //
 
 #import "SSiOSPlatform.h"
+#import "SSPlatformMacros.h"
 
-#if TARGET_OS_IPHONE
+#if SS_PLATFORM_IOS
 
 @implementation SSiOSPlatform
 

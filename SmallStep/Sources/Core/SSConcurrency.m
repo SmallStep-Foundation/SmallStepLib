@@ -6,21 +6,22 @@
 //
 
 #import "SSConcurrency.h"
+#import "SSPlatformMacros.h"
 #import "SSPlatform.h"
 
-#if TARGET_OS_MAC && !TARGET_OS_IPHONE
+#if (SS_PLATFORM_MACOS || SS_PLATFORM_LINUX) && __has_include(<dispatch/dispatch.h>)
 #import <dispatch/dispatch.h>
+#define SS_SMALLSTEP_HAS_DISPATCH 1
 #endif
 
 
 @implementation SSConcurrency
 
-#if TARGET_OS_MAC && !TARGET_OS_IPHONE
+#if defined(SS_SMALLSTEP_HAS_DISPATCH) && __has_feature(blocks)
 + (void)performInBackground:(void (^)(void))block {
     if (!block) {
         return;
     }
-    // Use GCD on macOS
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), block);
 }
 
@@ -28,7 +29,6 @@
     if (!block) {
         return;
     }
-    // Use GCD on macOS
     if (waitUntilDone) {
         dispatch_sync(dispatch_get_main_queue(), block);
     } else {
@@ -42,13 +42,11 @@
         return;
     }
     
-#if TARGET_OS_MAC && !TARGET_OS_IPHONE
-    // Use GCD on macOS
+#if defined(SS_SMALLSTEP_HAS_DISPATCH)
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         [target performSelector:selector withObject:object];
     });
 #else
-    // Use NSThread on GNUstep
     [target performSelectorInBackground:selector withObject:object];
 #endif
 }

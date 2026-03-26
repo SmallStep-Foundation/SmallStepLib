@@ -6,25 +6,30 @@
 //
 
 #import "SSApplicationMenu.h"
+#import "SSPlatformMacros.h"
 #import "SSPlatform.h"
 #import "SSAboutPanel.h"
 
-#if TARGET_OS_MAC && !TARGET_OS_IPHONE
+#if SS_PLATFORM_MACOS || SS_PLATFORM_LINUX
 #import <AppKit/AppKit.h>
 #endif
 
-#if defined(__GNUSTEP__) || defined(__linux__)
-#import <AppKit/AppKit.h>
-#endif
+@interface SSApplicationMenu ()
+- (void)buildMacOSMenu;
+- (void)buildLinuxMenu;
+- (void)updateMacOSMenuStates;
+- (void)updateLinuxMenuStates;
+- (void)updateSymbologyCheckmarksForSymbology:(int)symbologyId;
+@end
 
 @implementation SSApplicationMenu
 
 @synthesize delegate;
 
-- (instancetype)initWithDelegate:(id<SSApplicationMenuDelegate>)delegate {
+- (instancetype)initWithDelegate:(id<SSApplicationMenuDelegate>)menuDelegate {
     self = [super init];
     if (self) {
-        self.delegate = delegate;
+        self.delegate = menuDelegate;
     }
     return self;
 }
@@ -39,7 +44,7 @@
 }
 
 - (void)buildMacOSMenu {
-#if TARGET_OS_MAC && !TARGET_OS_IPHONE
+#if SS_PLATFORM_MACOS
     // Create main menu bar
     mainMenu = [[NSMenu alloc] initWithTitle:@"MainMenu"];
     
@@ -176,7 +181,7 @@
 }
 
 - (void)buildLinuxMenu {
-#if defined(__GNUSTEP__) || defined(__linux__)
+#if SS_PLATFORM_LINUX
     // Also create a main menu for GNUstep (for keyboard shortcuts)
     // Even though we use a floating panel, the main menu is needed for key equivalents
     mainMenu = [[NSMenu alloc] initWithTitle:@"MainMenu"];
@@ -318,7 +323,7 @@
 }
 
 - (void)updateMacOSMenuStates {
-#if TARGET_OS_MAC && !TARGET_OS_IPHONE
+#if SS_PLATFORM_MACOS
     // Update file menu
     if ([self.delegate respondsToSelector:@selector(isSaveImageEnabled)]) {
         NSMenuItem *saveItem = [[fileMenu itemArray] objectAtIndex:1];
@@ -390,7 +395,7 @@
 }
 
 - (void)updateLinuxMenuStates {
-#if defined(__GNUSTEP__) || defined(__linux__)
+#if SS_PLATFORM_LINUX
     // Update menu item states in main menu (same as macOS)
     // File menu
     if ([self.delegate respondsToSelector:@selector(isSaveImageEnabled)]) {
@@ -554,7 +559,7 @@
     if ([self.delegate respondsToSelector:@selector(showAbout:)]) {
         [self.delegate showAbout:sender];
     } else {
-#if TARGET_OS_MAC && !TARGET_OS_IPHONE
+#if SS_PLATFORM_MACOS
         [NSApp orderFrontStandardAboutPanel:nil];
 #endif
     }

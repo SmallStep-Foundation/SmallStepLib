@@ -6,7 +6,7 @@
 #import <Foundation/Foundation.h>
 #import <AppKit/AppKit.h>
 #import "SSTestMacros.h"
-#import "../SmallStep/Core/SSFileSystem.h"
+#import "SSFileSystem.h"
 
 static void testApplicationSupportSubdirectory(void)
 {

@@ -16,8 +16,8 @@ Pod::Spec.new do |spec|
 
   spec.source       = { :git => "https://github.com/yourusername/SmallStep.git", :tag => "#{spec.version}" }
 
-  spec.source_files = "SmallStep/Core/**/*.{h,m}", "SmallStep/Platform/**/*.{h,m}"
-  spec.public_header_files = "SmallStep/Core/*.h", "SmallStep/Platform/**/*.h"
+  spec.source_files = "SmallStep/Headers/**/*.h", "SmallStep/Sources/**/*.m"
+  spec.public_header_files = "SmallStep/Headers/**/*.h"
   
   spec.frameworks = "Foundation"
   spec.requires_arc = true

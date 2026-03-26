@@ -6,7 +6,7 @@
 
 #import <Foundation/Foundation.h>
 
-// Platform detection
+// Platform detection (SSPlatform.h pulls in SSPlatformMacros.h)
 #import "SSPlatform.h"
 
 // File system

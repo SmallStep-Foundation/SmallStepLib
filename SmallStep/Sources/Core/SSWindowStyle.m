@@ -6,6 +6,7 @@
 //
 
 #import "SSWindowStyle.h"
+#import "SSPlatformMacros.h"
 #import "SSPlatform.h"
 
 @implementation SSWindowStyle
@@ -18,7 +19,7 @@
 + (NSUInteger)titledWindowMask {
 #if defined(GNUSTEP_BASE_VERSION) || defined(__GNUSTEP__)
     return NSTitledWindowMask;
-#elif TARGET_OS_MAC && !TARGET_OS_IPHONE
+#elif SS_PLATFORM_MACOS
     if (@available(macOS 10.12, *)) {
         return NSWindowStyleMaskTitled;
     } else {
@@ -32,7 +33,7 @@
 + (NSUInteger)closableWindowMask {
 #if defined(GNUSTEP_BASE_VERSION) || defined(__GNUSTEP__)
     return NSClosableWindowMask;
-#elif TARGET_OS_MAC && !TARGET_OS_IPHONE
+#elif SS_PLATFORM_MACOS
     if (@available(macOS 10.12, *)) {
         return NSWindowStyleMaskClosable;
     } else {
@@ -46,7 +47,7 @@
 + (NSUInteger)miniaturizableWindowMask {
 #if defined(GNUSTEP_BASE_VERSION) || defined(__GNUSTEP__)
     return NSMiniaturizableWindowMask;
-#elif TARGET_OS_MAC && !TARGET_OS_IPHONE
+#elif SS_PLATFORM_MACOS
     if (@available(macOS 10.12, *)) {
         return NSWindowStyleMaskMiniaturizable;
     } else {
@@ -60,7 +61,7 @@
 + (NSUInteger)resizableWindowMask {
 #if defined(GNUSTEP_BASE_VERSION) || defined(__GNUSTEP__)
     return NSResizableWindowMask;
-#elif TARGET_OS_MAC && !TARGET_OS_IPHONE
+#elif SS_PLATFORM_MACOS
     if (@available(macOS 10.12, *)) {
         return NSWindowStyleMaskResizable;
     } else {

@@ -34,7 +34,7 @@
         [fileManager createDirectoryAtPath:documentsDir
                 withIntermediateDirectories:YES
                                  attributes:nil
-                                      error:nil];
+                                      error:NULL];
     }
     return documentsDir;
 #elif SS_PLATFORM_WINDOWS
@@ -46,7 +46,7 @@
         [fileManager createDirectoryAtPath:documentsDir
                 withIntermediateDirectories:YES
                                  attributes:nil
-                                      error:nil];
+                                      error:NULL];
     }
     return documentsDir;
 #else
@@ -71,7 +71,7 @@
         [fileManager createDirectoryAtPath:cacheHome
                 withIntermediateDirectories:YES
                                  attributes:nil
-                                      error:nil];
+                                      error:NULL];
     }
     return cacheHome;
 #elif SS_PLATFORM_WINDOWS
@@ -83,7 +83,7 @@
         [fileManager createDirectoryAtPath:cacheDir
                 withIntermediateDirectories:YES
                                  attributes:nil
-                                      error:nil];
+                                      error:NULL];
     }
     return cacheDir;
 #else
@@ -116,7 +116,7 @@
         [fileManager createDirectoryAtPath:appDir
                 withIntermediateDirectories:YES
                                  attributes:nil
-                                      error:nil];
+                                      error:NULL];
     }
     return appDir;
 #elif SS_PLATFORM_LINUX
@@ -132,7 +132,7 @@
         [fileManager createDirectoryAtPath:dataHome
                 withIntermediateDirectories:YES
                                  attributes:nil
-                                      error:nil];
+                                      error:NULL];
     }
     return dataHome;
 #elif SS_PLATFORM_WINDOWS
@@ -151,7 +151,7 @@
         [fileManager createDirectoryAtPath:appDir
                 withIntermediateDirectories:YES
                                  attributes:nil
-                                      error:nil];
+                                      error:NULL];
     }
     return appDir;
 #else

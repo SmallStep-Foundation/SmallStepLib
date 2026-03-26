@@ -7,11 +7,7 @@
 
 #import "SSAboutPanel.h"
 
-#if TARGET_OS_MAC && !TARGET_OS_IPHONE
-#import <AppKit/AppKit.h>
-#endif
-
-#if defined(__GNUSTEP__) || defined(__linux__)
+#if SS_PLATFORM_MACOS || SS_PLATFORM_LINUX
 #import <AppKit/AppKit.h>
 #endif
 

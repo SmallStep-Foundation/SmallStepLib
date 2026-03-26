@@ -5,15 +5,16 @@
 //  Cross-platform file dialog abstraction
 //
 
+#import "SSPlatformMacros.h"
 #import <Foundation/Foundation.h>
 
-#if TARGET_OS_MAC && !TARGET_OS_IPHONE
+#if SS_PLATFORM_MACOS || SS_PLATFORM_LINUX
 #import <AppKit/AppKit.h>
-#elif TARGET_OS_IPHONE
+#elif SS_PLATFORM_IOS
 #import <UIKit/UIKit.h>
 #import <PhotosUI/PhotosUI.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
-#elif TARGET_OS_WIN32
+#elif SS_PLATFORM_WINDOWS || TARGET_OS_WIN32
 #import <UIKit/UIKit.h>
 #endif
 
@@ -27,7 +28,7 @@ typedef NS_ENUM(NSInteger, SSFileDialogResult) {
 
 /// Cross-platform file dialog abstraction
 @interface SSFileDialog : NSObject
-#if TARGET_OS_IPHONE
+#if SS_PLATFORM_IOS
 <PHPickerViewControllerDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate, UIDocumentPickerDelegate>
 #endif
 {
@@ -69,7 +70,7 @@ typedef NS_ENUM(NSInteger, SSFileDialogResult) {
 /// @return Array of selected URLs, or nil if cancelled
 - (NSArray *)showModal;
 
-#if __has_feature(blocks) || (TARGET_OS_IPHONE && __clang__)
+#if __has_feature(blocks) || (SS_PLATFORM_IOS && __clang__)
 /// File dialog completion handler
 typedef void (^SSFileDialogCompletionHandler)(SSFileDialogResult result, NSArray *urls);
 

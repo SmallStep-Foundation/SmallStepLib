@@ -4,9 +4,10 @@
 //
 
 #import "SSLinuxPlatform.h"
-#import "../../Core/SSPlatform.h"
+#import "SSPlatformMacros.h"
+#import "SSPlatform.h"
 
-#if defined(__GNUSTEP__) || defined(__linux__)
+#if SS_PLATFORM_LINUX
 
 @implementation SSLinuxPlatform
 

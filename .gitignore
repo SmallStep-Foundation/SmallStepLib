@@ -9,6 +9,9 @@
 # GNUStep
 obj/
 *.m.depends
+SmallStep/Sources/Core/.gnustep_derived/
+# Legacy (previous default); safe to delete locally
+derived_src/
 
 # Xcode
 *.xcodeproj/
