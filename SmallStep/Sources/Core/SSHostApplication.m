@@ -6,6 +6,7 @@
 //
 
 #import "SSHostApplication.h"
+#import "SSWindowIcon.h"
 
 #if !TARGET_OS_IPHONE
 
@@ -97,6 +98,9 @@ static id<SSAppDelegate> g_appDelegate = nil;
     }
     s_desktopAdapter.appDelegate = delegate;
     [app setDelegate:s_desktopAdapter];
+    /* Publish the app icon to the window manager (GNUstep/Linux xlib backend
+     * never sets _NET_WM_ICON itself; no-op on other platforms). */
+    [SSWindowIcon install];
     [app run];
 #endif
 }

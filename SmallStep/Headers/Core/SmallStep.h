@@ -40,6 +40,9 @@
 // NSView tag support on GNUstep (setTag: missing from NSView in gui <= 0.30)
 #import "NSView+SSTag.h"
 
+// Window-manager icon publishing (GNUstep/Linux; no-op elsewhere)
+#import "SSWindowIcon.h"
+
 // Version
 FOUNDATION_EXPORT double SmallStepVersionNumber;
 FOUNDATION_EXPORT const unsigned char SmallStepVersionString[];

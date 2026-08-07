@@ -23,6 +23,7 @@ HEADERS = \
 	$(HDR_CORE)/SSHostApplication.h \
 	$(HDR_CORE)/SSMainMenu.h \
 	$(HDR_CORE)/NSView+SSTag.h \
+	$(HDR_CORE)/SSWindowIcon.h \
 	$(HDR_PLATFORM_LINUX)/SSLinuxPlatform.h
 
 OBJC_SRCS = \
@@ -36,6 +37,7 @@ OBJC_SRCS = \
 	$(SRC_CORE)/SSHostApplication.m \
 	$(SRC_CORE)/SSMainMenu.m \
 	$(SRC_CORE)/NSView+SSTag.m \
+	$(SRC_CORE)/SSWindowIcon.m \
 	$(SRC_PLATFORM_LINUX)/SSLinuxPlatform.m
 
 LIB_NAME = libSmallStep.a
