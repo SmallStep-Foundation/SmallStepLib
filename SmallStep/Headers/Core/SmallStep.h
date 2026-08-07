@@ -34,11 +34,11 @@
 // About panel (logo + app name + version)
 #import "SSAboutPanel.h"
 
-// GNUstep/AppKit compatibility (NSView setTag:/tag/viewWithTag:)
-#import "NSView+SSTag.h"
-
 // Canvas (bitmap view with pencil/eraser; shared by SmallPaint, SmallPhotoViewer)
 #import "CanvasView.h"
+
+// NSView tag support on GNUstep (setTag: missing from NSView in gui <= 0.30)
+#import "NSView+SSTag.h"
 
 // Version
 FOUNDATION_EXPORT double SmallStepVersionNumber;

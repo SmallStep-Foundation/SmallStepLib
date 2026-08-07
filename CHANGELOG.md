@@ -4,8 +4,8 @@ All notable changes to SmallStep will be documented in this file.
 
 ## [Unreleased]
 
-### Removed
-- **NSView+SSTag**: Removed GNUstep workaround; `NSView` now implements `-setTag:`, `-tag`, and `-viewWithTag:` natively on supported platforms.
+### Fixed
+- **NSView+SSTag restored**: GNUstep gui (≤ 0.30) implements `-tag` and `-viewWithTag:` natively but **not** `-setTag:` on `NSView` (only `NSControl`/`NSCell` have it). The category was previously removed on the incorrect assumption that all three were native; it is back, supplying `-setTag:`/`-tag` via associated objects (compiled only on GNUstep, where AppKit's native methods would otherwise be overridden).
 
 ## [1.0.0] - 2026-01-26
 

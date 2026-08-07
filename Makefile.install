@@ -5,33 +5,38 @@
 
 SHELL = /bin/bash
 SRC = SmallStep
-CORE = $(SRC)/Core
-PLATFORM_LINUX = $(SRC)/Platform/Linux
+HDR = $(SRC)/Headers
+SRC_CORE = $(SRC)/Sources/Core
+HDR_CORE = $(HDR)/Core
+HDR_PLATFORM_LINUX = $(HDR)/Platform/Linux
+SRC_PLATFORM_LINUX = $(SRC)/Sources/Platform/Linux
 
 HEADERS = \
-	$(CORE)/SmallStep.h \
-	$(CORE)/SSPlatform.h \
-	$(CORE)/SSFileSystem.h \
-	$(CORE)/SSWindowStyle.h \
-	$(CORE)/SSConcurrency.h \
-	$(CORE)/SSFileDialog.h \
-	$(CORE)/SSApplicationMenu.h \
-	$(CORE)/SSAppDelegate.h \
-	$(CORE)/SSHostApplication.h \
-	$(CORE)/SSMainMenu.h \
-	$(PLATFORM_LINUX)/SSLinuxPlatform.h
+	$(HDR_CORE)/SmallStep.h \
+	$(HDR_CORE)/SSPlatform.h \
+	$(HDR_CORE)/SSFileSystem.h \
+	$(HDR_CORE)/SSWindowStyle.h \
+	$(HDR_CORE)/SSConcurrency.h \
+	$(HDR_CORE)/SSFileDialog.h \
+	$(HDR_CORE)/SSApplicationMenu.h \
+	$(HDR_CORE)/SSAppDelegate.h \
+	$(HDR_CORE)/SSHostApplication.h \
+	$(HDR_CORE)/SSMainMenu.h \
+	$(HDR_CORE)/NSView+SSTag.h \
+	$(HDR_PLATFORM_LINUX)/SSLinuxPlatform.h
 
 OBJC_SRCS = \
-	$(CORE)/SmallStep.m \
-	$(CORE)/SSPlatform.m \
-	$(CORE)/SSFileSystem.m \
-	$(CORE)/SSWindowStyle.m \
-	$(CORE)/SSConcurrency.m \
-	$(CORE)/SSFileDialog.m \
-	$(CORE)/SSApplicationMenu.m \
-	$(CORE)/SSHostApplication.m \
-	$(CORE)/SSMainMenu.m \
-	$(PLATFORM_LINUX)/SSLinuxPlatform.m
+	$(SRC_CORE)/SmallStep.m \
+	$(SRC_CORE)/SSPlatform.m \
+	$(SRC_CORE)/SSFileSystem.m \
+	$(SRC_CORE)/SSWindowStyle.m \
+	$(SRC_CORE)/SSConcurrency.m \
+	$(SRC_CORE)/SSFileDialog.m \
+	$(SRC_CORE)/SSApplicationMenu.m \
+	$(SRC_CORE)/SSHostApplication.m \
+	$(SRC_CORE)/SSMainMenu.m \
+	$(SRC_CORE)/NSView+SSTag.m \
+	$(SRC_PLATFORM_LINUX)/SSLinuxPlatform.m
 
 LIB_NAME = libSmallStep.a
 OBJ_DIR = obj.install
@@ -42,7 +47,7 @@ OBJC ?= $(shell which clang >/dev/null 2>&1 && echo "clang -x objective-c" || ec
 OBJCFLAGS ?= $(shell gnustep-config --objc-flags 2>/dev/null) -fno-strict-aliasing -fPIC
 # Clang needs GCC's objc runtime include path for <objc/objc.h>
 OBJC_RUNTIME_INC := $(shell for d in /usr/lib/gcc/x86_64-linux-gnu/*/include /usr/lib/gcc/*/*/include; do [ -f "$$d/objc/objc.h" ] 2>/dev/null && echo "$$d" && break; done)
-INCLUDES = -I. -I$(CORE) -I$(PLATFORM_LINUX) $(if $(OBJC_RUNTIME_INC),-I$(OBJC_RUNTIME_INC))
+INCLUDES = -I. -I$(HDR_CORE) -I$(HDR_PLATFORM_LINUX) $(if $(OBJC_RUNTIME_INC),-I$(OBJC_RUNTIME_INC))
 AR ?= ar
 RANLIB ?= ranlib
 

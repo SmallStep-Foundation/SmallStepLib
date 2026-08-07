@@ -2,34 +2,67 @@
 //  NSView+SSTag.m
 //  SmallStep
 //
-//  GNUstep-only implementation of -setTag:, -tag, -viewWithTag: for NSView
-//  using associated objects.
+//  NSView tag support for GNUstep (see NSView+SSTag.h).
+//
+//  GNUstep's native -tag always returns -1 and -setTag: does not exist on
+//  NSView (gui ≤ 0.30). GCC's Objective-C runtime (used by Debian/Ubuntu
+//  GNUstep) has no objc_setAssociatedObject, so tags are stored in a
+//  side-table keyed by view pointer. The native -viewWithTag: calls
+//  [view tag], so our -tag override makes -viewWithTag: work with tags set
+//  here.
+//
+//  Compile only on GNUstep: on AppKit these methods exist natively and a
+//  category must not override class methods.
 //
 
-#if !defined(__APPLE__)
-
 #import "NSView+SSTag.h"
-#import <objc/runtime.h>
 
-#ifndef OBJC_ASSOCIATION_RETAIN_NONATOMIC
-#  define OBJC_ASSOCIATION_RETAIN_NONATOMIC 1
-#endif
+#if defined(GNUSTEP) && !defined(__APPLE__)
 
-static const void *kSSTagKey = &kSSTagKey;
+static NSMutableDictionary *SSNSViewTagTable = nil;
+static NSObject *SSTagTableLock = nil;
+
+static NSMutableDictionary *SSTagTable(void)
+{
+    /* Create the table and its lock under the same lock so a race between
+     * two threads on the first call cannot build two separate dictionaries. */
+    @synchronized ([NSObject class]) {
+        if (!SSTagTableLock) {
+            SSTagTableLock = [[NSObject alloc] init];
+        }
+    }
+    @synchronized (SSTagTableLock) {
+        if (!SSNSViewTagTable) {
+            SSNSViewTagTable = [[NSMutableDictionary alloc] init];
+        }
+        return SSNSViewTagTable;
+    }
+}
+
+static NSValue *SSTagKey(NSView *view)
+{
+    return [NSValue valueWithPointer: view];
+}
 
 @implementation NSView (SSTag)
 
-- (void) setTag: (NSInteger)tag
+- (void)setTag:(NSInteger)tag
 {
-	objc_setAssociatedObject(self, kSSTagKey,
-		[NSNumber numberWithInteger: tag],
-		OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    NSNumber *n = [NSNumber numberWithInteger: tag];
+    NSMutableDictionary *table = SSTagTable();
+    @synchronized (table) {
+        [table setObject: n forKey: SSTagKey(self)];
+    }
 }
 
-- (NSInteger) tag
+- (NSInteger)tag
 {
-	NSNumber *n = objc_getAssociatedObject(self, kSSTagKey);
-	return n ? [n integerValue] : 0;
+    NSNumber *n = nil;
+    NSMutableDictionary *table = SSTagTable();
+    @synchronized (table) {
+        n = [table objectForKey: SSTagKey(self)];
+    }
+    return n ? [n integerValue] : -1;
 }
 
 @end

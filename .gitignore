@@ -8,6 +8,7 @@
 
 # GNUStep
 obj/
+obj.install/
 *.m.depends
 SmallStep/Sources/Core/.gnustep_derived/
 # Legacy (previous default); safe to delete locally

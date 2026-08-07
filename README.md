@@ -10,7 +10,7 @@ SmallStep provides a unified API for common platform-specific operations, allowi
 
 - **macOS** (Cocoa/AppKit)
 - **iOS** (UIKit)
-- **Linux** (GNUStep)
+- **Linux** (GNUStep) — requires GNUstep gui ≥ 0.30 (native NSView `-tag`/`-viewWithTag:`; `-setTag:` is supplied by SmallStep's `NSView+SSTag` category, since GNUstep NSView lacks it)
 - **Windows** (WinObjC)
 
 ## Features
@@ -45,6 +45,10 @@ cd SmallStep
 make
 sudo make install
 ```
+
+For the apps in this workspace, **installing is unnecessary**: they link against
+the in-tree framework via `GNUmakefile.include` (location-independent), so
+`cd ../SmallStepLib && make` is enough — see the top-level README.
 
 Then in your GNUmakefile:
 ```makefile

@@ -24,8 +24,8 @@ SmallStep_HEADER_FILES = \
 	Core/SSHostApplication.h \
 	Core/SSMainMenu.h \
 	Core/SSAboutPanel.h \
-	Core/NSView+SSTag.h \
 	Core/CanvasView.h \
+	Core/NSView+SSTag.h \
 	Platform/Linux/SSLinuxPlatform.h
 
 SmallStep_OBJC_FILES = \
@@ -39,8 +39,8 @@ SmallStep_OBJC_FILES = \
 	SmallStep/Sources/Core/SSHostApplication.m \
 	SmallStep/Sources/Core/SSMainMenu.m \
 	SmallStep/Sources/Core/SSAboutPanel.m \
-	SmallStep/Sources/Core/NSView+SSTag.m \
 	SmallStep/Sources/Core/CanvasView.m \
+	SmallStep/Sources/Core/NSView+SSTag.m \
 	SmallStep/Sources/Platform/Linux/SSLinuxPlatform.m
 
 SmallStep_INCLUDE_DIRS = -I. -ISmallStep/Headers/Core -ISmallStep/Headers/Platform/Linux
